@@ -41,6 +41,7 @@ Las versiones están en <https://github.com/pvidram/dm-companion/releases/latest
 
 - **Windows:** ejecuta el instalador (`dm-companion-<versión>-win-x64-setup.exe`; es por usuario y no pide permisos de administrador) o descomprime el zip portable `dm-companion-<versión>-win-x64.zip` y abre `DMCompanion.exe`. No está firmado, así que la primera vez SmartScreen avisa: «Más información → Ejecutar de todas formas». Necesita Microsoft Edge WebView2 Runtime, que ya traen Windows 11 y Windows 10 actualizado; si falta, la app muestra un aviso con el enlace de descarga.
 - **Linux:** descarga `dm-companion-<versión>-x86_64.AppImage`, ejecuta `chmod +x dm-companion-*.AppImage` y ábrelo. Necesita WebKitGTK y libnotify: `sudo apt install libwebkit2gtk-4.1-0 libnotify4` en Debian/Ubuntu, `sudo dnf install webkit2gtk4.1 libnotify` en Fedora.
+- **Android (tablet, Android 11 o posterior):** descarga `dm-companion-<versión>-android.apk` y ábrelo en la tablet (permite instalar desde ese origen cuando lo pida). Las versiones siguientes se instalan encima como actualización. Si tenías una copia instalada desde una build local de depuración, la firma no coincide: desinstálala antes. El vault está fuera de la app, así que las notas no se pierden, pero sí las preferencias de la app.
 
 La app se abre en su propia ventana (sin consola ni navegador), recuerda su tamaño y posición y guarda el mapa al cerrarla. Al arrancar comprueba si hay una versión nueva (petición anónima a la API de GitHub, que solo envía un User-Agent genérico) y muestra un aviso con el enlace de descarga. Se puede desactivar con «Buscar versiones nuevas al arrancar» en la pantalla «Diagnóstico del vault».
 
@@ -143,7 +144,7 @@ dotnet publish src/DmCompanion.App -f net10.0-android -c Release -p:AndroidPacka
 adb install -r src/DmCompanion.App/bin/Release/net10.0-android/publish/es.pauvidal.dmcompanion-Signed.apk
 ```
 
-Cada equipo firma los APK con su propia clave de depuración. Si la app ya está instalada desde otro equipo, `adb install -r` falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Para instalarla, desinstálala antes con `adb uninstall es.pauvidal.dmcompanion`. Las notas no se pierden, porque el vault está fuera de la app, pero sí las preferencias de la app.
+La build de Release se firma con la clave de `~/.android-keys/` (`dm-companion.keystore`, alias `dmcompanion`, contraseña en `dm-companion.pass` y `dm-companion.keypass`) si existe; la CI la reconstruye desde los secrets `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASS`. Esa clave nunca se commitea y hay que guardarla con copia de seguridad: sin ella, ningún APK nuevo actualiza a los publicados. Sin la clave, cada equipo firma los APK con su propia clave de depuración. Si la app ya está instalada desde otro equipo, `adb install -r` falla con `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Para instalarla, desinstálala antes con `adb uninstall es.pauvidal.dmcompanion`. Las notas no se pierden, porque el vault está fuera de la app, pero sí las preferencias de la app.
 
 ### App de escritorio (Windows y Linux)
 
@@ -151,7 +152,7 @@ Cada equipo firma los APK con su propia clave de depuración. Si la app ya está
 scripts/publish-desktop.sh <win-x64|linux-x64> <versión>   # genera en dist/ el zip (Windows) o el AppImage (Linux)
 ```
 
-El instalador de Windows lo genera la CI con Inno Setup. El workflow `.github/workflows/release.yml` se lanza al subir una etiqueta `v*`: compila instalador, zip y AppImage y deja un borrador de release en GitHub. También se puede ejecutar a mano (`workflow_dispatch`) para obtener los paquetes como artefactos, sin release.
+El instalador de Windows lo genera la CI con Inno Setup. El workflow `.github/workflows/release.yml` se lanza al subir una etiqueta `v*`: compila instalador, zip, AppImage y APK firmado (con `versionCode` = mayor·10000 + menor·100 + parche) y deja un borrador de release en GitHub. También se puede ejecutar a mano (`workflow_dispatch`) para obtener los paquetes como artefactos, sin release.
 
 `dist/` no se commitea.
 

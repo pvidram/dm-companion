@@ -84,6 +84,7 @@ Get the latest release from <https://github.com/pvidram/dm-companion/releases/la
 
 - **Windows:** run the installer (`dm-companion-<version>-win-x64-setup.exe`; per-user, no admin rights needed) or unzip the portable `dm-companion-<version>-win-x64.zip` and run `DMCompanion.exe`. The app is not signed, so the first time SmartScreen warns you: "More info → Run anyway". It needs the Microsoft Edge WebView2 Runtime, which Windows 11 and an updated Windows 10 already have; if it is missing, the app shows a dialog with the download link.
 - **Linux:** download `dm-companion-<version>-x86_64.AppImage`, then `chmod +x dm-companion-*.AppImage` and run it. It needs WebKitGTK and libnotify: `sudo apt install libwebkit2gtk-4.1-0 libnotify4` on Debian/Ubuntu, `sudo dnf install webkit2gtk4.1 libnotify` on Fedora.
+- **Android (tablet, Android 11 or later):** download `dm-companion-<version>-android.apk` and open it on the tablet (allow installing from that source when asked). Later releases install over it as updates. A copy installed from a local debug build has a different signature: uninstall it first; the vault lives outside the app, so notes are kept, but app preferences are not.
 
 The app opens in its own window (no console, no browser), remembers its size and position, and saves the map when you close it. At startup it checks whether there is a newer version (an anonymous request to the GitHub API, sending only a generic User-Agent) and shows a banner with a link to download it. You can turn the check off with "Buscar versiones nuevas al arrancar" on the vault diagnostics screen.
 
@@ -138,7 +139,7 @@ dotnet watch --project src/DmCompanion.DevHost
 # Desktop app (native window)
 dotnet run --project src/DmCompanion.Desktop
 scripts/publish-desktop.sh <win-x64|linux-x64> <version>   # dist/ (zip or AppImage)
-# .github/workflows/release.yml: pushing a v* tag builds the installer, zip and AppImage and drafts a GitHub release
+# .github/workflows/release.yml: pushing a v* tag builds the installer, zip, AppImage and signed APK and drafts a GitHub release
 
 # Android (tablet connected through adb)
 dotnet workload install maui-android

@@ -22,7 +22,7 @@ Design docs (in Spanish): `docs/design/`, starting with `docs/design/2026-11-03-
 - Tests: `dotnet test tests/DmCompanion.Core.Tests`, `...Infrastructure.Tests`, `...Screens.Tests`, `...DevHost.Tests`, `...UI.Tests`, `...Desktop.Tests`, `...SrdImport.Tests`.
 - JS tests (map measurement, gestures, audio, TV layout): `node --test tests/js/*.test.js` (passing the folder alone fails on Node 24).
 - DevHost (http://localhost:5180): `dotnet watch --project src/DmCompanion.DevHost`.
-- Desktop app: `scripts/publish-desktop.sh <win-x64|linux-x64> <version>` publishes `src/DmCompanion.Desktop` and packages it into `dist/` (not committed). `.github/workflows/release.yml` builds both targets: a `v*` tag creates a draft release, `workflow_dispatch` only uploads artifacts.
+- Desktop app: `scripts/publish-desktop.sh <win-x64|linux-x64> <version>` publishes `src/DmCompanion.Desktop` and packages it into `dist/` (not committed). `.github/workflows/release.yml` builds both desktop targets and the signed APK (key from the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` secrets): a `v*` tag creates a draft release, `workflow_dispatch` only uploads artifacts.
 - Regenerate the glossary packs (compendio-srd pinned in `NOTICE.md`): `dotnet run --project tools/DmCompanion.SrdImport -- <compendio-srd data folder> src/DmCompanion.Core/Glossary/Packs`.
 - App, debug build: `dotnet build src/DmCompanion.App -f net10.0-android`.
 - App, release APK: `dotnet publish src/DmCompanion.App -f net10.0-android -c Release -p:AndroidPackageFormat=apk`, then `adb install -r` the signed APK from the publish folder. Release builds are signed with a local key if one exists in `~/.android-keys`; keys are never committed.
