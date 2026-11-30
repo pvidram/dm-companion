@@ -18,6 +18,7 @@ using DmCompanion.UI;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 // ContentRoot en la carpeta del ejecutable: así encuentra wwwroot y los manifiestos de activos aunque se lance desde otra carpeta.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
@@ -169,8 +170,8 @@ try
 
     // Cubren el apagado pedido desde fuera en Linux (SIGTERM, SIGINT): la ventana se cierra sin el aviso de fallo y,
     // con SIGTERM, el mapa se guarda de forma síncrona (MapSession serializa el acceso a disco con _ioGate, así que no
-    // se pisa con el guardado del host). En Windows la app es WinExe y no recibe CTRL_LOGOFF ni CTRL_SHUTDOWN: ahí
-    // el mapa depende de su guardado diferido (MapSession.SaveDelay). La registración vive hasta el final del proceso.
+    // se pisa con el guardado del host). La registración vive hasta el final del proceso. En Windows la app tiene
+    // subsistema gráfico y no recibe CTRL_LOGOFF ni CTRL_SHUTDOWN: ahí lo cubre SessionEnded, más abajo.
     var mapSession = desktopMode ? app.Services.GetRequiredService<MapSession>() : null;
     var desktopWindow = desktopMode ? app.Services.GetRequiredService<DesktopWindow>() : null;
     using var shutdownSignal = mapSession is null
@@ -180,6 +181,17 @@ try
             desktopWindow?.CloseSilentlyOnStop();
             ShutdownFlush.FlushBlocking(mapSession, TimeSpan.FromSeconds(4), app.Logger);
         });
+    // Al cerrar sesión o apagar, Windows termina el proceso en cuanto vuelven los manejadores de WM_ENDSESSION, sin
+    // parar el host: el mapa pendiente del guardado diferido (MapSession.SaveDelay) se guarda aquí, bloqueando. Photino no
+    // expone esos mensajes; SystemEvents los recibe en una ventana oculta de su propio hilo, porque este no es STA.
+    if (OperatingSystem.IsWindows() && mapSession is not null)
+    {
+        SystemEvents.SessionEnded += (_, _) =>
+        {
+            desktopWindow?.CloseSilentlyOnStop();
+            ShutdownFlush.FlushBlocking(mapSession, TimeSpan.FromSeconds(4), app.Logger);
+        };
+    }
     // Ctrl+C también es un apagado pedido por el usuario: la ventana se cierra sin el aviso de fallo.
     using var interruptSignal = desktopWindow is null
         ? null
