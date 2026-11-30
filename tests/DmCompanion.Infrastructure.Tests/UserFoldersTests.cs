@@ -6,8 +6,15 @@ public sealed class UserFoldersTests
     public void From_keeps_existing_distinct_folders_in_order()
     {
         var existing = new HashSet<string> { "/home/u", "/home/u/Documents", "/home/u/Downloads" };
-        UserFolders.From(["/home/u", "", null, "/home/u/Desktop", "/home/u/Documents", "/home/u", "/home/u/Downloads"], existing.Contains)
+        UserFolders.From(["/home/u", "", null, "/home/u/Desktop", "/home/u/Documents", "/home/u", "/home/u/Downloads"], existing.Contains, StringComparer.Ordinal)
             .Should().Equal("/home/u", "/home/u/Documents", "/home/u/Downloads");
+    }
+
+    [Fact]
+    public void From_drops_folders_that_differ_only_in_case_with_a_case_insensitive_comparer()
+    {
+        UserFolders.From([@"C:\Users\u", @"c:\users\u", @"C:\Users\u\Documents"], _ => true, StringComparer.OrdinalIgnoreCase)
+            .Should().Equal(@"C:\Users\u", @"C:\Users\u\Documents");
     }
 
     [Fact]
