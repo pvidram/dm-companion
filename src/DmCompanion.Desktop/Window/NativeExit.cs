@@ -11,7 +11,18 @@ public static partial class NativeExit
 {
     public static bool ShouldSkipNativeTeardown(bool isLinux, bool windowClosedNormally) => isLinux && windowClosedNormally;
 
-    public static void Now(int code) => Exit(code);
+    public static void Now(int code)
+    {
+        try
+        {
+            Exit(code);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            // "libc" does not resolve on musl: the logs are already closed, so nothing is reported and Main returns
+            // normally, which may hit the native abort again but never worse than before this workaround.
+        }
+    }
 
     [LibraryImport("libc", EntryPoint = "_exit")]
     private static partial void Exit(int code);
