@@ -89,9 +89,67 @@ jobs:
           path: dist/*.AppImage
           if-no-files-found: error
 
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      # versionCode sale del tag (mayor*10000 + menor*100 + parche): crece con cada versión sin guardar estado.
+      - name: Version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            name="${GITHUB_REF_NAME#v}"
+            IFS=. read -r major minor patch <<< "${name%%-*}"
+            echo "name=$name" >> "$GITHUB_OUTPUT"
+            echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=0.0.0-dev.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+            echo "code=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Android workload
+        run: dotnet workload install maui-android
+      - name: Android SDK
+        run: dotnet build src/DmCompanion.App -f net10.0-android -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True
+      # El csproj firma con ~/.android-keys si existe; sin los secrets se usaría la clave de depuración, así que se falla.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::Faltan los secrets ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASS: no se publica una APK sin firmar con la clave de release."
+            exit 1
+          fi
+          install -d -m 700 ~/.android-keys
+          echo "$KEYSTORE_BASE64" | base64 -d > ~/.android-keys/dm-companion.keystore
+          printf '%s' "$KEYSTORE_PASS" > ~/.android-keys/dm-companion.pass
+          printf '%s' "$KEYSTORE_PASS" > ~/.android-keys/dm-companion.keypass
+          chmod 600 ~/.android-keys/*
+      - name: Publish APK
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          dotnet publish src/DmCompanion.App -f net10.0-android -c Release -p:AndroidPackageFormat=apk \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" -p:ApplicationDisplayVersion="$NAME" -p:ApplicationVersion="$CODE" -o out/android
+          mkdir -p dist
+          cp out/android/*-Signed.apk "dist/dm-companion-$NAME-android.apk"
+      - name: Remove signing key
+        if: always()
+        run: rm -rf ~/.android-keys
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: dist/*.apk
+          if-no-files-found: error
+
   release:
     if: github.ref_type == 'tag'
-    needs: [windows, linux]
+    needs: [windows, linux, android]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
