@@ -68,7 +68,7 @@ Decisiones clave y su razonamiento (en inglés): [`docs/adr/`](docs/adr/).
 
 ## Entorno
 
-Hace falta el SDK de .NET indicado en `global.json` (10.0.100 o posterior de la misma banda). Para compilar la app de Android además se necesita el workload `maui-android`, un JDK y el Android SDK. El DevHost, la versión de PC, los tests y la CI no los necesitan.
+Hace falta el SDK de .NET indicado en `global.json` (10.0.100 o posterior de la misma banda). Para compilar la app de Android además se necesita el workload `maui-android`, un JDK y el Android SDK. El DevHost, la versión de PC y los tests no los necesitan; la CI los instala en un trabajo aparte que compila la app.
 
 ```bash
 # SDK de .NET 10 (WSL o Linux, sin sudo; ajusta la carpeta de instalación)

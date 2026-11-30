@@ -29,7 +29,7 @@ dotnet test tests/DmCompanion.SrdImport.Tests
 node --test tests/js/*.test.js                     # JS geometry, gestures, audio, TV layout
 ```
 
-CI builds and tests everything except the MAUI app (`src/DmCompanion.App`), which needs the Android workload; the Android app is checked manually on a tablet. Infrastructure tests use real temporary folders (copies of `samples/vault-demo`), not file-system mocks. Never run tests against a real vault.
+CI builds and tests everything, and builds the MAUI app (`src/DmCompanion.App`) for Android in a separate job with the Android workload; the Android app itself is checked manually on a tablet. Infrastructure tests use real temporary folders (copies of `samples/vault-demo`), not file-system mocks. Never run tests against a real vault.
 
 ## Code style
 
