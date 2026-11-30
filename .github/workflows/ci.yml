@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
 
-      # The MAUI app (src/DmCompanion.App) is excluded: it needs the Android workload.
+      # The MAUI app (src/DmCompanion.App) is built in the android job: it needs the Android workload.
       - name: Build
         run: |
           set -e
@@ -56,3 +56,23 @@ jobs:
 
       - name: JS tests
         run: node --test tests/js/*.test.js
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Android workload
+        run: dotnet workload install maui-android
+
+      - name: Android SDK
+        run: dotnet build src/DmCompanion.App -f net10.0-android -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$ANDROID_HOME" -p:AcceptAndroidSDKLicenses=True
+
+      # Release because trimming only runs there. No signing key in CI: the csproj falls back to the debug key.
+      - name: Build
+        run: dotnet build src/DmCompanion.App -f net10.0-android -c Release -p:AndroidSdkDirectory="$ANDROID_HOME"

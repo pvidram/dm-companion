@@ -128,7 +128,7 @@ dotnet test tests/DmCompanion.SrdImport.Tests
 node --test tests/js/*.test.js                     # JS geometry, gestures, audio, TV layout
 ```
 
-The CI (`.github/workflows/ci.yml`) builds and tests everything except the MAUI app on Linux. The Android app itself is checked manually on a tablet.
+The CI (`.github/workflows/ci.yml`) builds and tests everything on Linux, and builds the MAUI app for Android in a separate job. The Android app itself is checked manually on a tablet.
 
 ## Build and run
 
