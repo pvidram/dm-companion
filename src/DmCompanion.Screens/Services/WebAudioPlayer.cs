@@ -35,15 +35,15 @@ public sealed class WebAudioPlayer(IJSRuntime js, VaultFileUrls urls, VaultHost 
         return false;
     }
 
-    public async Task SetVolumeAsync(string channelId, double volume) => await TryInvokeAsync<object>("audioPlayer.setVolume", channelId, volume);
+    public async Task SetVolumeAsync(string channelId, double volume) => await ControlAsync("audioPlayer.setVolume", channelId, volume);
 
-    public async Task StopAsync(string channelId) => await TryInvokeAsync<object>("audioPlayer.stop", channelId);
+    public async Task StopAsync(string channelId) => await ControlAsync("audioPlayer.stop", channelId);
 
-    public async Task PauseAllAsync() => await TryInvokeAsync<object>("audioPlayer.pauseAll");
+    public async Task PauseAllAsync() => await ControlAsync("audioPlayer.pauseAll");
 
-    public async Task ResumeAllAsync() => await TryInvokeAsync<object>("audioPlayer.resumeAll");
+    public async Task ResumeAllAsync() => await ControlAsync("audioPlayer.resumeAll");
 
-    public async Task StopAllAsync() => await TryInvokeAsync<object>("audioPlayer.stopAll");
+    public async Task StopAllAsync() => await ControlAsync("audioPlayer.stopAll");
 
     [JSInvokable]
     public void OnEnded(string channelId)
@@ -79,6 +79,13 @@ public sealed class WebAudioPlayer(IJSRuntime js, VaultFileUrls urls, VaultHost 
             logger.LogWarning("No se pudo leer la fecha de un fichero de audio ({ExceptionType}).", ex.GetType().FullName);
             return null;
         }
+    }
+
+    // Sin un play previo no hay ningún <audio> de este reproductor en el navegador, y el ámbito puede ser el del
+    // prerenderizado, donde llamar a JS lanza InvalidOperationException: no se llama.
+    private async Task ControlAsync(string identifier, params object?[] args)
+    {
+        if (_self is not null) await TryInvokeAsync<object>(identifier, args);
     }
 
     private async Task<T?> TryInvokeAsync<T>(string identifier, params object?[] args)
