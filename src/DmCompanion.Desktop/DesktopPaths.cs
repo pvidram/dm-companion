@@ -5,6 +5,9 @@ public sealed class DesktopPaths
 {
     private const string AppFolder = "DmCompanion";
 
+    /// <summary>Carpeta del vault de ejemplo junto al ejecutable; el csproj la copia con el mismo nombre (LinkBase).</summary>
+    public const string SampleFolderName = "ejemplo";
+
     public DesktopPaths(IConfiguration config)
     {
         if (config["Desktop:DataRoot"] is { Length: > 0 } dataRoot)
@@ -25,7 +28,7 @@ public sealed class DesktopPaths
         SampleTarget = Path.Combine(documents, "DM Companion", "Ejemplo");
         SampleSource = config["Desktop:SampleSource"] is { Length: > 0 } source
             ? source
-            : Path.Combine(AppContext.BaseDirectory, "ejemplo");
+            : Path.Combine(AppContext.BaseDirectory, SampleFolderName);
 
         Directory.CreateDirectory(RoamingRoot);
         Directory.CreateDirectory(LocalRoot);
