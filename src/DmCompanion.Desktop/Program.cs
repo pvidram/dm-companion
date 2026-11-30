@@ -266,7 +266,7 @@ finally
     fileLogs?.Dispose();
 }
 // Mutex, instance.json and logs are already closed here; see NativeExit for why the process skips the native exit path.
-if (NativeExit.ShouldSkipNativeTeardown(OperatingSystem.IsLinux(), windowClosedNormally)) NativeExit.Now(0);
+if (OperatingSystem.IsLinux() && NativeExit.ShouldSkipNativeTeardown(isLinux: true, windowClosedNormally)) NativeExit.Now(0);
 return 0;
 
 // Photino necesita un hilo STA en Windows, y el Main asíncrono de top-level statements no lo es. Por eso la ventana
