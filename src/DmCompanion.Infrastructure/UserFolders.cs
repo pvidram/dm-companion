@@ -5,11 +5,12 @@ public static class UserFolders
 {
     private const string DownloadKey = "XDG_DOWNLOAD_DIR=";
 
-    public static IReadOnlyList<string> From(IEnumerable<string?> candidates, Func<string, bool> exists) =>
+    /// <param name="pathComparer">Case-insensitive on Windows, where C:\Users\u and c:\users\u are the same folder.</param>
+    public static IReadOnlyList<string> From(IEnumerable<string?> candidates, Func<string, bool> exists, StringComparer pathComparer) =>
         candidates
             .OfType<string>()
             .Where(path => path.Length > 0 && exists(path))
-            .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            .Distinct(pathComparer)
             .ToList();
 
     public static IReadOnlyList<string> Current()
@@ -22,7 +23,8 @@ public static class UserFolders
                 Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                 home.Length > 0 ? DownloadsFolder(home, OperatingSystem.IsLinux() ? ReadUserDirs(home) : null) : null,
             ],
-            Directory.Exists);
+            Directory.Exists,
+            OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
     }
 
     /// <summary>
