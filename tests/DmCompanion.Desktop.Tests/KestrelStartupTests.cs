@@ -41,16 +41,19 @@ public sealed class KestrelStartupTests : IDisposable
         _data.Dispose();
     }
 
-    private string? StartAndReadUrl()
+    // CreateClient() vuelve cuando se ejecuta el ApplicationStarted de la factoría, y el que escribe instance.json lo
+    // registra el Main real desde otro hilo: según quién registre antes (se ejecutan en orden inverso), el fichero puede
+    // no existir aún. Por eso se espera al fichero en vez de leerlo una vez.
+    private async Task<string?> StartAndReadUrlAsync()
     {
         using var client = _factory.CreateClient();
-        return SingleInstance.ReadUrl(Path.Combine(_data.Root, "Local", "DmCompanion", "instance.json"));
+        return await SingleInstance.WaitForUrlAsync(Path.Combine(_data.Root, "Local", "DmCompanion", "instance.json"), TimeProvider.System, TimeSpan.FromSeconds(10));
     }
 
     [Fact]
-    public void Startup_writes_instance_json_with_a_url()
+    public async Task Startup_writes_instance_json_with_a_url()
     {
-        StartAndReadUrl().Should().NotBeNull();
+        (await StartAndReadUrlAsync()).Should().NotBeNull();
     }
 
     [Fact]
@@ -58,23 +61,23 @@ public sealed class KestrelStartupTests : IDisposable
     {
         using var http = new HttpClient();
 
-        var response = await http.GetAsync(StartAndReadUrl());
+        var response = await http.GetAsync(await StartAndReadUrlAsync());
 
         response.IsSuccessStatusCode.Should().BeTrue();
     }
 
     [Fact]
-    public void Startup_does_not_open_the_browser()
+    public async Task Startup_does_not_open_the_browser()
     {
-        StartAndReadUrl();
+        await StartAndReadUrlAsync();
 
         _launcher.Opened.Should().BeEmpty();
     }
 
     [Fact]
-    public void The_log_file_has_no_absolute_paths_after_startup()
+    public async Task The_log_file_has_no_absolute_paths_after_startup()
     {
-        StartAndReadUrl();
+        await StartAndReadUrlAsync();
         var logs = Path.Combine(_data.Root, "Local", "DmCompanion", "logs");
 
         var text = Directory.Exists(logs) ? string.Concat(Directory.GetFiles(logs).Select(File.ReadAllText)) : "";
@@ -83,8 +86,8 @@ public sealed class KestrelStartupTests : IDisposable
     }
 
     [Fact]
-    public void Startup_does_not_use_the_default_port_when_another_is_configured()
+    public async Task Startup_does_not_use_the_default_port_when_another_is_configured()
     {
-        new Uri(StartAndReadUrl()!).Port.Should().NotBe(5190);
+        new Uri((await StartAndReadUrlAsync())!).Port.Should().NotBe(5190);
     }
 }
