@@ -87,6 +87,7 @@ public sealed class WebAudioPlayerTests : IAsyncLifetime
 
         var act = async () =>
         {
+            await _player.PlayAsync("bg", Track, 0.5, true);
             await _player.SetVolumeAsync("bg", 0.2);
             await _player.StopAllAsync();
         };
@@ -122,9 +123,25 @@ public sealed class WebAudioPlayerTests : IAsyncLifetime
     [Fact]
     public async Task Dispose_stops_everything_in_js()
     {
+        await _player.PlayAsync("bg", Track, 0.5, true);
+
         await _player.DisposeAsync();
 
         _js.Calls.Should().Contain(c => c.Identifier == "audioPlayer.stopAll");
+    }
+
+    // El prerenderizado crea el reproductor en un ámbito sin circuito, donde cualquier llamada a JS lanza.
+    [Fact]
+    public async Task A_player_that_never_played_does_not_call_js()
+    {
+        await _player.SetVolumeAsync("bg", 0.2);
+        await _player.StopAsync("bg");
+        await _player.PauseAllAsync();
+        await _player.ResumeAllAsync();
+        await _player.StopAllAsync();
+        await _player.DisposeAsync();
+
+        _js.Calls.Should().BeEmpty();
     }
 
     [Fact]
