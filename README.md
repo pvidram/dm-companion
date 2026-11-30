@@ -107,6 +107,8 @@ The solution (`DmCompanion.slnx`) separates rules and domain logic from presenta
 
 Why this split: the MAUI project is the slowest to build and the hardest to test, so it holds nothing but platform glue. All screens live in a Razor class library that three hosts (Android, browser, desktop) reuse, which makes the browser DevHost a fast feedback loop and lets the desktop version come almost for free.
 
+Key decisions and their rationale: [`docs/adr/`](docs/adr/).
+
 ## Stack
 
 - .NET 10, .NET MAUI and Blazor Hybrid (`net10.0-android`, Android 11 or later), Blazor Server for the DevHost and desktop hosts (the desktop one inside a Photino window).
@@ -154,7 +156,7 @@ Everything planned is done: vault and screens (1), map with tokens and game syst
 
 ## About this repository
 
-DM Companion was developed in a private repository. This public version has its history condensed into one commit per phase, and it includes the agent instructions (`CLAUDE.md` and `.claude/rules/`), because they show how AI-assisted work is done in the project. Handoffs and manual checklists were left out. Design specs, in Spanish, are kept in [`docs/design/`](docs/design/).
+DM Companion was developed in a private repository. This public version has its history condensed into one commit per phase, and it includes the agent instructions (`CLAUDE.md` and `.claude/rules/`), because they show how AI-assisted work is done in the project. Handoffs and manual checklists were left out. Design specs, in Spanish, are kept in [`docs/design/`](docs/design/). The way of working is described in [CONTRIBUTING.md](CONTRIBUTING.md), and the key architecture decisions are in [`docs/adr/`](docs/adr/).
 
 ## License
 

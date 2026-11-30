@@ -64,6 +64,8 @@ La app se abre en su propia ventana (sin consola ni navegador), recuerda su tama
 | `src/DmCompanion.Desktop` | App de escritorio para Windows y Linux: Blazor Server en loopback mostrado en una ventana nativa (Photino), empaquetada como instalador, zip portable y AppImage (guía en [docs/guia-version-pc.md](docs/guia-version-pc.md)) |
 | `samples/vault-demo` | Vault de ejemplo para los tests y las pruebas manuales (notas, dos mapas, una imagen suelta y la nota de campaña) |
 
+Decisiones clave y su razonamiento (en inglés): [`docs/adr/`](docs/adr/).
+
 ## Entorno
 
 Hace falta el SDK de .NET indicado en `global.json` (10.0.100 o posterior de la misma banda). Para compilar la app de Android además se necesita el workload `maui-android`, un JDK y el Android SDK. El DevHost, la versión de PC, los tests y la CI no los necesitan.
@@ -159,6 +161,8 @@ El instalador de Windows lo genera la CI con Inno Setup. El workflow `.github/wo
 **Aviso:** la fase 3 sube el `.state.json` del mapa a la versión 2 y la fase 4 (niebla) a la 3. Una app anterior lo abre en solo lectura, así que conviene actualizar todas las instalaciones (tablet y PC) que compartan vault.
 
 ## Documentación
+
+La forma de trabajar está en [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) y las decisiones de arquitectura, en [docs/adr/](docs/adr/) (en inglés).
 
 Los documentos de diseño (en español) están en [docs/design/](docs/design/):
 
